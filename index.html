@@ -671,6 +671,10 @@ html.splash-on,html.splash-on body{overflow:hidden}
 .run-sum p{margin:16px 0 0!important;padding:14px 18px;border-left:4px solid #14b8a6;background:linear-gradient(90deg,#effbf9,rgba(239,251,249,0));border-radius:0 10px 10px 0;font-size:17px!important;font-weight:600;color:#0f2a44}
 @media (max-width:1000px){.run-sum ul{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (max-width:640px){.run-sum ul{grid-template-columns:1fr!important;gap:10px!important}.run-sum li{flex-direction:row!important;align-items:flex-start;gap:12px!important;padding:14px}.run-sum li b{flex:0 0 auto;margin-top:2px}.run-sum p{font-size:15.5px!important}}
+.ps-view{height:auto!important;transition:none!important}
+.ps-track{overflow:visible!important;scroll-snap-type:none!important;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform;align-items:stretch!important}
+.ps-item img{height:auto!important;aspect-ratio:16/10;object-fit:contain!important;background:#eef2f6!important}
+.ps-nav{top:calc(50% - 36px)!important}
 </style></head><body>
 <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="sp-title">
 <div class="sp-in">
@@ -1083,13 +1087,14 @@ html.splash-on,html.splash-on body{overflow:hidden}
   }
 })();
 </script><script>(function(){
-setInterval(function(){document.querySelectorAll('.pslide').forEach(function(s){if(!s.offsetParent||(s._t||0)>Date.now())return;go(s,idx(s.querySelector('.ps-track'))+1)})},3500);
-document.addEventListener('pointerdown',function(e){var s=e.target.closest('.pslide');if(s)s._t=Date.now()+8000});
-function fit(s){var t=s.querySelector('.ps-track'),it=t.children[idx(t)];if(it&&it.offsetHeight)s.querySelector('.ps-view').style.height=it.offsetHeight+'px'}
-setInterval(function(){document.querySelectorAll('.pslide').forEach(function(s){if(s.offsetParent)fit(s)})},300);
-function idx(t){return Math.round(t.scrollLeft/t.clientWidth)}
-function go(s,i){var t=s.querySelector('.ps-track'),n=t.children.length;i=(i+n)%n;t.scrollTo({left:i*t.clientWidth,behavior:'smooth'})}
-document.addEventListener('click',function(e){var b=e.target.closest('.ps-nav,.ps-dot');if(!b)return;var s=b.closest('.pslide'),t=s.querySelector('.ps-track');
-if(b.classList.contains('ps-dot')){go(s,[].indexOf.call(b.parentNode.children,b))}else{go(s,idx(t)+(b.classList.contains('ps-next')?1:-1))}});
-document.querySelectorAll('.pslide .ps-track').forEach(function(t){t.addEventListener('scroll',function(){var i=idx(t);t.closest('.pslide').querySelectorAll('.ps-dot').forEach(function(d,k){d.classList.toggle('on',k===i)});fit(t.closest('.pslide'))},{passive:true})});
+function cur(s){return s._i||0}
+function go(s,i){var t=s.querySelector('.ps-track'),n=t.children.length;i=(i+n)%n;s._i=i;t.style.transform='translateX('+(-100*i)+'%)';
+s.querySelectorAll('.ps-dot').forEach(function(d,k){d.classList.toggle('on',k===i)})}
+setInterval(function(){document.querySelectorAll('.pslide').forEach(function(s){if(!s.offsetParent||(s._t||0)>Date.now())return;go(s,cur(s)+1)})},3500);
+document.addEventListener('click',function(e){var b=e.target.closest('.ps-nav,.ps-dot');if(!b)return;var s=b.closest('.pslide');s._t=Date.now()+8000;
+if(b.classList.contains('ps-dot')){go(s,[].indexOf.call(b.parentNode.children,b))}else{go(s,cur(s)+(b.classList.contains('ps-next')?1:-1))}});
+document.querySelectorAll('.pslide .ps-view').forEach(function(v){var s=v.closest('.pslide'),x0=null,y0=0;
+v.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;s._t=Date.now()+8000},{passive:true});
+v.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){go(s,cur(s)+(dx<0?1:-1))}},{passive:true})});
 })();</script></body></html>
